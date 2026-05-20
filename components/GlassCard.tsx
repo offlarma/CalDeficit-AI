@@ -1,10 +1,10 @@
 import { PropsWithChildren } from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { palette, radii, spacing } from '@/constants/theme';
 
 type GlassCardProps = PropsWithChildren<{
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }>;
 
 export function GlassCard({ children, style }: GlassCardProps) {

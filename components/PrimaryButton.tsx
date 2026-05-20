@@ -1,13 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { PropsWithChildren } from 'react';
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 
 import { palette, radii, shadows, spacing } from '@/constants/theme';
 
 type PrimaryButtonProps = PropsWithChildren<{
   onPress: () => void;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }>;
 
 export function PrimaryButton({ children, disabled, onPress, style }: PrimaryButtonProps) {

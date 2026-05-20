@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { DimensionValue, StyleSheet, Text, View } from 'react-native';
 
 import { palette, radii, spacing } from '@/constants/theme';
 import { MacroSummary } from '@/types/nutrition';
@@ -20,7 +20,7 @@ export function MacroBars({ consumed, targets }: MacroBarsProps) {
       {macroMeta.map((macro) => {
         const value = consumed[macro.key];
         const target = targets[macro.key];
-        const width = `${Math.min((value / target) * 100, 100)}%`;
+        const width = `${Math.min((value / target) * 100, 100)}%` as DimensionValue;
 
         return (
           <View key={macro.key} style={styles.row}>
