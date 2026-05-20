@@ -1,35 +1,33 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Plus } from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { CalorieRing } from '@/components/CalorieRing';
 import { FoodLogList } from '@/components/FoodLogList';
 import { GlassCard } from '@/components/GlassCard';
 import { MacroBars } from '@/components/MacroBars';
-import { palette, spacing } from '@/constants/theme';
-import { todaysFoodLogs } from '@/data/demoNutrition';
-
-const budget = 1780;
-const consumed = todaysFoodLogs.reduce((sum, log) => sum + log.calories, 0);
-const consumedMacros = todaysFoodLogs.reduce(
-  (totals, log) => ({
-    carbs: totals.carbs + log.macros.carbs,
-    protein: totals.protein + log.macros.protein,
-    fats: totals.fats + log.macros.fats,
-  }),
-  { carbs: 0, protein: 0, fats: 0 },
-);
+import { palette, radii, spacing } from '@/constants/theme';
+import { useAppNutrition } from '@/contexts/AppNutritionContext';
 
 export default function TabOneScreen() {
+  const { consumedCalories, consumedMacros, logs, plan } = useAppNutrition();
+
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>Today</Text>
-        <Text style={styles.title}>Stay inside the vibe.</Text>
+        <View>
+          <Text style={styles.eyebrow}>Today</Text>
+          <Text style={styles.title}>Stay inside the vibe.</Text>
+        </View>
+        <Pressable onPress={() => router.push('/manual-log')} style={styles.addButton}>
+          <Plus color="#08100A" size={24} strokeWidth={3} />
+        </Pressable>
       </View>
 
       <Animated.View entering={FadeInDown.duration(650)}>
         <GlassCard style={styles.centeredCard}>
-          <CalorieRing budget={budget} consumed={consumed} />
+          <CalorieRing budget={plan.calorieBudget} consumed={consumedCalories} />
         </GlassCard>
       </Animated.View>
 
@@ -42,9 +40,9 @@ export default function TabOneScreen() {
           <MacroBars
             consumed={consumedMacros}
             targets={{
-              carbs: 187,
-              protein: 148,
-              fats: 55,
+              carbs: plan.carbsTarget,
+              protein: plan.proteinTarget,
+              fats: plan.fatsTarget,
             }}
           />
         </GlassCard>
@@ -54,9 +52,18 @@ export default function TabOneScreen() {
         <GlassCard style={styles.card}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Logged today</Text>
-            <Text style={styles.sectionMeta}>{todaysFoodLogs.length} items</Text>
+            <Text style={styles.sectionMeta}>{logs.length} items</Text>
           </View>
-          <FoodLogList logs={todaysFoodLogs} />
+          {logs.length ? (
+            <FoodLogList logs={logs} />
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>No meals yet</Text>
+              <Text style={styles.emptyCopy}>
+                Use the AI Scanner or tap + to add your first meal manually.
+              </Text>
+            </View>
+          )}
         </GlassCard>
       </Animated.View>
     </ScrollView>
@@ -66,6 +73,14 @@ export default function TabOneScreen() {
 const styles = StyleSheet.create({
   card: {
     gap: spacing.lg,
+  },
+  addButton: {
+    alignItems: 'center',
+    backgroundColor: palette.neon,
+    borderRadius: radii.pill,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
   },
   centeredCard: {
     alignItems: 'center',
@@ -85,7 +100,32 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+    justifyContent: 'space-between',
+  },
+  emptyCopy: {
+    color: palette.muted,
+    fontSize: 15,
+    fontWeight: '600',
+    lineHeight: 22,
+    textAlign: 'center',
+  },
+  emptyState: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: palette.border,
+    borderRadius: radii.lg,
+    borderStyle: 'dashed',
+    borderWidth: 1,
     gap: spacing.sm,
+    padding: spacing.lg,
+  },
+  emptyTitle: {
+    color: palette.text,
+    fontSize: 18,
+    fontWeight: '900',
   },
   sectionHeader: {
     alignItems: 'center',

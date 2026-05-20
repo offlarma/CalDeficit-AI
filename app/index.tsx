@@ -15,6 +15,7 @@ import { GlassCard } from '@/components/GlassCard';
 import { MetricInput } from '@/components/MetricInput';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { palette, radii, spacing } from '@/constants/theme';
+import { useAppNutrition } from '@/contexts/AppNutritionContext';
 import {
   activityLevels,
   calculateCaloriePlan,
@@ -22,6 +23,7 @@ import {
 } from '@/services/caloriePlanner';
 
 export default function OnboardingScreen() {
+  const { setPlan } = useAppNutrition();
   const [age, setAge] = useState('32');
   const [height, setHeight] = useState('1.78');
   const [weight, setWeight] = useState('82');
@@ -131,7 +133,13 @@ export default function OnboardingScreen() {
           </GlassCard>
         </Animated.View>
 
-        <PrimaryButton onPress={() => router.replace('/(tabs)')}>Start tracking</PrimaryButton>
+        <PrimaryButton
+          onPress={() => {
+            setPlan(plan);
+            router.replace('/(tabs)');
+          }}>
+          Start tracking
+        </PrimaryButton>
       </ScrollView>
     </KeyboardAvoidingView>
   );

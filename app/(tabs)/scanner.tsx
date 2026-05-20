@@ -1,5 +1,6 @@
 import { Audio } from 'expo-av';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { router } from 'expo-router';
 import { Camera, CheckCircle2, Mic, Sparkles, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,14 +11,18 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScannerActionCard } from '@/components/ScannerActionCard';
 import { Waveform } from '@/components/Waveform';
 import { palette, radii, spacing } from '@/constants/theme';
+import { useAppNutrition } from '@/contexts/AppNutritionContext';
 import { analyzeFoodPhoto, analyzeVoiceMeal, AIFoodEstimate } from '@/services/aiNutrition';
+import { FoodLog } from '@/types/nutrition';
 
 export default function ScannerScreen() {
+  const { addFoodLog } = useAppNutrition();
   const cameraRef = useRef<CameraView>(null);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [estimate, setEstimate] = useState<AIFoodEstimate | null>(null);
+  const [estimateSource, setEstimateSource] = useState<FoodLog['source']>('voice');
 
   async function handleVoicePress() {
     if (recording) {
@@ -27,6 +32,7 @@ export default function ScannerScreen() {
 
       if (uri) {
         setEstimate(await analyzeVoiceMeal(uri));
+        setEstimateSource('voice');
       }
       return;
     }
@@ -64,7 +70,18 @@ export default function ScannerScreen() {
 
     if (photo?.uri) {
       setEstimate(await analyzeFoodPhoto(photo.uri));
+      setEstimateSource('photo');
     }
+  }
+
+  function handleConfirmEstimate() {
+    if (!estimate) {
+      return;
+    }
+
+    addFoodLog(estimate, estimateSource);
+    setEstimate(null);
+    router.replace('/(tabs)');
   }
 
   return (
@@ -125,7 +142,7 @@ export default function ScannerScreen() {
               P {estimate.macros.protein}g · C {estimate.macros.carbs}g · F {estimate.macros.fats}g ·{' '}
               {Math.round(estimate.confidence * 100)}% confidence
             </Text>
-            <PrimaryButton onPress={() => setEstimate(null)}>
+            <PrimaryButton onPress={handleConfirmEstimate}>
               <View style={styles.confirmContent}>
                 <CheckCircle2 color="#08100A" size={20} />
                 <Text style={styles.confirmText}>Confirm log</Text>

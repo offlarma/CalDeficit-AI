@@ -4,13 +4,15 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GlassCard } from '@/components/GlassCard';
 import { WeeklyChart } from '@/components/WeeklyChart';
 import { palette, spacing } from '@/constants/theme';
-import { weeklyCalories, weeklyWeight } from '@/data/demoNutrition';
+import { useAppNutrition } from '@/contexts/AppNutritionContext';
 
 export default function AnalyticsScreen() {
+  const { consumedCalories, plan, weeklyCalories, weeklyWeight } = useAppNutrition();
   const weeklyAverage = Math.round(
     weeklyCalories.reduce((sum, value) => sum + value, 0) / weeklyCalories.length,
   );
   const weightDelta = weeklyWeight[weeklyWeight.length - 1] - weeklyWeight[0];
+  const budgetDelta = plan.calorieBudget - consumedCalories;
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -41,14 +43,23 @@ export default function AnalyticsScreen() {
           <Text style={[styles.statValue, styles.positive]}>{weightDelta.toFixed(1)} kg</Text>
           <Text style={styles.statHint}>this week</Text>
         </GlassCard>
+        <GlassCard style={styles.statCard}>
+          <Text style={styles.statLabel}>Today vs budget</Text>
+          <Text style={[styles.statValue, budgetDelta >= 0 ? styles.positive : styles.warning]}>
+            {budgetDelta >= 0 ? '+' : ''}
+            {budgetDelta}
+          </Text>
+          <Text style={styles.statHint}>{budgetDelta >= 0 ? 'kcal remaining' : 'kcal over budget'}</Text>
+        </GlassCard>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(220).duration(650)}>
         <GlassCard style={styles.insightCard}>
           <Text style={styles.sectionTitle}>AI insight</Text>
           <Text style={styles.insight}>
-            Your calories are consistent and weight is trending down. Keep protein high and aim for a similar dinner
-            routine this week.
+            {consumedCalories > 0
+              ? `You have ${Math.max(budgetDelta, 0)} kcal left today. Keep protein high and let AI logging handle the next meal.`
+              : 'Start with one AI scan or manual meal today, then this panel will summarize your deficit trend.'}
           </Text>
         </GlassCard>
       </Animated.View>
@@ -107,6 +118,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     gap: spacing.xs,
+    minWidth: '30%',
   },
   statHint: {
     color: palette.muted,
@@ -122,6 +134,7 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.md,
   },
   statValue: {
@@ -141,5 +154,8 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: '900',
     letterSpacing: -1.1,
+  },
+  warning: {
+    color: palette.rose,
   },
 });

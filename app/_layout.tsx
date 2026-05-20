@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { palette } from '@/constants/theme';
+import { AppNutritionProvider } from '@/contexts/AppNutritionContext';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -46,23 +47,31 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   return (
-    <ThemeProvider
-      value={{
-        ...DarkTheme,
-        colors: {
-          ...DarkTheme.colors,
-          background: palette.background,
-          border: palette.border,
-          card: palette.surface,
-          primary: palette.neon,
-          text: palette.text,
-        },
-      }}>
-      <Stack>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <AppNutritionProvider>
+      <ThemeProvider
+        value={{
+          ...DarkTheme,
+          colors: {
+            ...DarkTheme.colors,
+            background: palette.background,
+            border: palette.border,
+            card: palette.surface,
+            primary: palette.neon,
+            text: palette.text,
+          },
+        }}>
+        <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="manual-log"
+            options={{
+              headerShown: false,
+              presentation: 'modal',
+            }}
+          />
+        </Stack>
+      </ThemeProvider>
+    </AppNutritionProvider>
   );
 }
